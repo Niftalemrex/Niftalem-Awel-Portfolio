@@ -9,11 +9,19 @@
   top: 0;
   z-index: 60;
   width: 100%;
-  height: 3rem; /* 48px */
-  background: rgba(10, 10, 10, 0.85);
+  height: 3.25rem;
+  background: rgba(10, 10, 10, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  transition: height 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.kirubel-header.is-scrolled {
+  height: 2.9rem;
+  background: rgba(10, 10, 10, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.11);
 }
 
 .kirubel-header-inner {
@@ -63,9 +71,10 @@
 }
 
 .kirubel-header-link {
+  position: relative;
   background: none;
   border: none;
-  padding: 0;
+  padding: 0.25rem 0;
   font-family: var(--font-body, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   font-size: 0.8125rem;
   font-weight: 400;
@@ -74,12 +83,35 @@
   transition: color 0.2s ease;
 }
 
+.kirubel-nav-underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: #ffffff;
+  border-radius: 9999px;
+  opacity: 0.9;
+}
+
+.kirubel-scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), #ffffff);
+  transform-origin: 0% 50%;
+  pointer-events: none;
+  z-index: 65;
+}
+
 .kirubel-header-link:hover {
   color: #ffffff;
 }
 
 .kirubel-header-link.active {
-  color: #c9a84c;
+  color: #ffffff;
   font-weight: 500;
 }
 

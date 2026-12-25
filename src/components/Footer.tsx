@@ -1,9 +1,10 @@
 import { Github, Linkedin, Target, Send, Shield, Award } from "lucide-react";
+import { scrollToTop as lenisScrollToTop } from "../utils/lenis";
 import "./footer.css";
 
 export default function Footer() {
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    lenisScrollToTop();
   };
 
   return (
@@ -13,7 +14,7 @@ export default function Footer() {
         <div className="kirubel-footer-left">
           <div className="kirubel-footer-brand-row">
             <span className="kirubel-footer-brand-name">Niftalem Awel</span>
-            <span className="kirubel-footer-dash">—</span>
+            <span className="kirubel-footer-dash">·</span>
             <span className="kirubel-footer-role">Tilet &amp; Warren · Cyber Security &amp; Full Stack</span>
           </div>
 

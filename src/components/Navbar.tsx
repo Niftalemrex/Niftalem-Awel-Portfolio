@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { useState, useEffect } from "react";
 import {
   ArrowUpRight,
@@ -12,6 +12,7 @@ import {
   Target,
   Send
 } from "lucide-react";
+import { scrollToElement } from "../utils/lenis";
 import "./navbar.css";
 
 interface NavbarProps {
@@ -30,9 +31,17 @@ const navItems = [
 export default function Navbar({ onOpenContact }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+  const [isScrolled, setIsScrolled] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const onScroll = () => {
+      setIsScrolled(window.scrollY > 24);
       const sections = navItems.map(i => i.href);
       for (const section of sections) {
         const el = document.querySelector(`.${section}`);
@@ -47,16 +56,17 @@ export default function Navbar({ onOpenContact }: NavbarProps) {
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const scrollTo = (section: string) => {
     setIsOpen(false);
-    document.querySelector(`.${section}`)?.scrollIntoView({ behavior: "smooth" });
+    scrollToElement(`.${section}`, section === "portfolio-hero" ? 0 : -44);
   };
 
   return (
-    <header className="kirubel-header">
+    <header className={`kirubel-header ${isScrolled ? "is-scrolled" : ""}`}>
       <div className="kirubel-header-inner">
         {/* Brand */}
         <button
@@ -76,6 +86,13 @@ export default function Navbar({ onOpenContact }: NavbarProps) {
               onClick={() => scrollTo(item.href)}
             >
               {item.name}
+              {activeSection === item.href && (
+                <motion.span
+                  layoutId="nav-active-underline"
+                  className="kirubel-nav-underline"
+                  transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                />
+              )}
             </button>
           ))}
         </nav>
@@ -150,6 +167,13 @@ export default function Navbar({ onOpenContact }: NavbarProps) {
           </button>
         </div>
       </div>
+
+      {/* Scroll Progress Hairline */}
+      <motion.div
+        className="kirubel-scroll-progress"
+        style={{ scaleX: smoothProgress }}
+        aria-hidden="true"
+      />
 
       {/* Mobile Drawer */}
       {isOpen && (

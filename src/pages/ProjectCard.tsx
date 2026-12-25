@@ -5,12 +5,14 @@ import './ProjectCard.css';
 export interface CarouselProject {
   id: number;
   title: string;
+  description?: string;
   image?: string;
   video?: string;
   backgroundImage?: string;
   technologies: string[];
   github: string;
   demo: string;
+  demoLabel?: string;
   securityBadge?: string;
   securityScore?: string;
 }

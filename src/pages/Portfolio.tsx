@@ -1,7 +1,7 @@
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { motion, AnimatePresence, useInView } from "framer-motion";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { motion, AnimatePresence, useInView, useScroll, useSpring, useTransform } from "framer-motion";
+import { useState, useEffect, useRef, useCallback, type CSSProperties, type ReactNode } from "react";
 import {
   Code,
   Smartphone,
@@ -13,7 +13,6 @@ import {
   ExternalLink,
   Award,
   Briefcase,
-  GraduationCap,
   Mail,
   MapPin,
   Shield,      
@@ -28,13 +27,14 @@ import {
   FileText,
   Eye,
   Phone,
-  CheckCircle2
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import profileImg from "../assets/profile.jpg";
 import tiletLogo from "../assets/Tilet.png";
 import warrenLogo from "../assets/Warren.png";
 import insaLogo from "../assets/insa.jpg";
-import phoenixLogo from "../assets/phoenixopia.png";
 import pedsLogo from "../assets/peds.png";
 import aauCert from "../assets/cert logo/aau.png";
 import alxCert from "../assets/cert logo/alx.png";
@@ -51,6 +51,8 @@ import worldBankCert from "../assets/cert logo/world bank.png";
 import yekoloCert from "../assets/cert logo/yekolo temari.png";
 import cvPDF from "../File/Niftalem Awel Resume.pdf";
 import ProjectCarousel from "./ProjectCarousel";
+import HorizontalWorkShowcase from "../components/HorizontalWorkShowcase";
+import { pauseSmoothScroll, resumeSmoothScroll, scrollToElement } from "../utils/lenis";
 import type { CarouselProject } from './ProjectCard';
 import "./portfolio.css";
 import "./intro.css";
@@ -91,21 +93,21 @@ const skills = [
     name: "Full Stack & Frontend",
     icon: <Code size={20} />,
     color: "#ffffff",
-    description: "Responsive, high-performance web applications built with modern component architectures, state management, and optimized SEO.",
+    description: "Responsive, high performance web applications built with modern component architectures, state management, and optimized SEO.",
     tools: ["TypeScript", "React", "Next.js", "Vite", "Tailwind CSS", "Zustand", "PHP", "HTML5 / CSS3"]
   },
   {
     name: "Backend & Systems",
     icon: <Server size={20} />,
     color: "#ffffff",
-    description: "Scalable backend architectures, RESTful APIs, relational & NoSQL databases, and secure token-based authentication pipelines.",
+    description: "Scalable backend architectures, RESTful APIs, relational & NoSQL databases, and secure token based authentication pipelines.",
     tools: ["Node.js", "Express.js", "Django", "FastAPI", "PostgreSQL", "MongoDB", "MySQL", "Supabase", "Firebase"]
   },
   {
     name: "Mobile App Development",
     icon: <Smartphone size={20} />,
     color: "#ffffff",
-    description: "Cross-platform mobile applications with smooth native performance, state synchronization, and offline-first capabilities.",
+    description: "Cross platform mobile applications with smooth native performance, state synchronization, and offline first capabilities.",
     tools: ["Flutter", "Dart", "React Native", "Android SDK", "REST Integration", "Mobile Security"]
   },
   {
@@ -125,12 +127,31 @@ const skills = [
 ];
 
 /* ── Data: Work Experience (Internships with Real Logos) ─────── */
-const experiences = [
+interface GalleryImage {
+  src: string;
+  label: string;
+}
+
+const experiences: Array<{
+  title: string;
+  company: string;
+  companyFullName: string;
+  period: string;
+  employmentType: string;
+  location: string;
+  logo: string;
+  icon: ReactNode;
+  badge: string;
+  description: string;
+  technologies: string[];
+  achievements: string[];
+  gallery?: GalleryImage[];
+}> = [
   {
     title: "Cybersecurity & Penetration Testing Intern",
     company: "INSA",
     companyFullName: "Information Network Security Administration",
-    period: "2 Months",
+    period: "3 Months",
     employmentType: "Internship",
     location: "Addis Ababa, Ethiopia",
     logo: insaLogo,
@@ -141,23 +162,13 @@ const experiences = [
     achievements: [
       "Conducted authorized penetration tests on legitimate international platforms and confidential banking systems.",
       "Identified and cataloged critical OWASP Top 10 vulnerabilities, delivering actionable mitigation roadmaps to leadership."
-    ]
-  },
-  {
-    title: "Full Stack Developer Intern",
-    company: "Phoenixopia Solution",
-    companyFullName: "Phoenixopia Solution",
-    period: "2 Months",
-    employmentType: "Internship",
-    location: "Addis Ababa, Ethiopia",
-    logo: phoenixLogo,
-    icon: <Code size={20} />,
-    badge: "LIMS · Laboratory Information Management System",
-    description: "Engineered full-stack features for a comprehensive Laboratory Information Management System (LIMS) using Flutter, React, Django, and PostgreSQL.",
-    technologies: ["Flutter", "React", "Django", "PostgreSQL", "LIMS", "REST APIs", "TypeScript", "Python"],
-    achievements: [
-      "Engineered responsive UI and mobile features in Flutter and React for laboratory clinical operations.",
-      "Developed secure Django RESTful APIs with RBAC and optimized PostgreSQL queries for patient records and test workflows."
+    ],
+    gallery: [
+      { src: "./INSA%20Intern%20IMG/1%20IMG_9102.PNG", label: "INSA Internship · 01" },
+      { src: "./INSA%20Intern%20IMG/2%20IMG_9101.PNG", label: "INSA Internship · 02" },
+      { src: "./INSA%20Intern%20IMG/3%20IMG_9097.PNG", label: "INSA Internship · 03" },
+      { src: "./INSA%20Intern%20IMG/4%20IMG_9099.PNG", label: "INSA Internship · 04" },
+      { src: "./INSA%20Intern%20IMG/5%20IMG_9100.PNG", label: "INSA Internship · 05" }
     ]
   },
   {
@@ -170,10 +181,10 @@ const experiences = [
     logo: pedsLogo,
     icon: <Briefcase size={20} />,
     badge: "Enterprise POS & IMS Implementation",
-    description: "Led client deployments, configuration, and end-to-end software implementation of enterprise Point of Sale (POS) and Inventory Management Systems (IMS).",
+    description: "Led client deployments, configuration, and end to end software implementation of enterprise Point of Sale (POS) and Inventory Management Systems (IMS).",
     technologies: ["POS Implementation", "IMS Systems", "Software Deployment", "Database Configuration", "Hardware Integration", "Client Support"],
     achievements: [
-      "Executed an 8-month software implementation lifecycle for enterprise Point of Sale (POS) and Inventory Management Systems (IMS).",
+      "Executed an 8 month software implementation lifecycle for enterprise Point of Sale (POS) and Inventory Management Systems (IMS).",
       "Configured local databases, fiscal terminal hardware integration, and delivered comprehensive operational training to client staff."
     ]
   }
@@ -188,10 +199,10 @@ const projects = [
     period: "03/2026",
     location: "Addis Ababa, Ethiopia",
     icon: <Briefcase size={18} />,
-    description: "A B2B pharmaceutical marketplace bridging the gap between pharmacies — enabling real-time exchange of medicines, especially overstock and near-expiry products to improve inventory utilization and eliminate drug waste.",
+    description: "A B2B pharmaceutical marketplace bridging the gap between pharmacies, enabling real time exchange of medicines, especially overstock and near expiry products to improve inventory utilization and eliminate drug waste.",
     technologies: ["React", "TypeScript", "Vite", "Supabase"],
     achievements: [
-      "Developed multi-role dashboard and real-time inventory exchange engine for pharmaceutical supply chains.",
+      "Developed multi role dashboard and real time inventory exchange engine for pharmaceutical supply chains.",
       "Implemented secure JWT authentication and strict CORS policies to eliminate medicine expiration waste."
     ],
     github: "https://github.com/Niftalemrex/XDose-B2B",
@@ -201,10 +212,10 @@ const projects = [
     title: "Full Stack Developer",
     company: "NiCol",
     employmentType: "Freelance",
-    period: "11–12/2025",
+    period: "11/2025 to 12/2025",
     location: "Addis Ababa, Ethiopia",
     icon: <Code size={18} />,
-    description: "Built and deployed a personal portfolio and technology blog platform using modern web technologies — focusing on performance, SEO, and seamless user experience.",
+    description: "Built and deployed a personal portfolio and technology blog platform using modern web technologies, focusing on performance, SEO, and seamless user experience.",
     technologies: ["Next.js", "TypeScript", "Supabase", "Tailwind CSS", "Vercel"],
     achievements: [
       "Engineered personal portfolio and tech blog platform with Next.js, TypeScript, and Supabase data layer.",
@@ -217,14 +228,14 @@ const projects = [
     title: "Frontend Developer",
     company: "WEMS",
     employmentType: "Freelance",
-    period: "02–05/2025",
+    period: "02/2025 to 05/2025",
     location: "Addis Ababa, Ethiopia",
     icon: <Code size={18} />,
-    description: "Built a modern multi-role wedding management platform helping couples, vendors, and event managers organize weddings efficiently with structured workflows.",
+    description: "Built a modern multi role wedding management platform helping couples, vendors, and event managers organize weddings efficiently with structured workflows.",
     technologies: ["React", "TypeScript", "Vite", "Node.js", "Django", "PostgreSQL", "Tailwind CSS"],
     achievements: [
-      "Built comprehensive wedding events management system with multi-role RBAC for vendors, couples, and admins.",
-      "Developed secure JWT session pipelines and high-throughput PostgreSQL schemas with Django & React."
+      "Built comprehensive wedding events management system with multi role RBAC for vendors, couples, and admins.",
+      "Developed secure JWT session pipelines and high throughput PostgreSQL schemas with Django & React."
     ],
     github: "https://github.com/Niftalemrex/WEMS-Wedding-Events-Management-System",
     demo: "https://niftalemrex.github.io/WEMS-Wedding-Events-Management-System/"
@@ -232,22 +243,34 @@ const projects = [
 ];
 
 /* ── Data: Education (AAU and St. Mary's University below AAU) ─ */
-const education = [
+const education: Array<{
+  degree: string;
+  institution: string;
+  period: string;
+  location: string;
+  description: string;
+  logo: string;
+  mentor?: { name: string; logo: string };
+}> = [
   {
     degree: "Cybersecurity",
     institution: "Addis Ababa University",
     period: "2026",
     location: "Addis Ababa, Ethiopia",
     description: "Specialized cybersecurity program mentored by INSA | Information Network Security Administration.",
-    icon: <Shield size={20} />
+    logo: "./edu/aau.png",
+    mentor: {
+      name: "INSA · Information Network Security Administration",
+      logo: insaLogo
+    }
   },
   {
     degree: "Bachelor of Science in Computer Science",
     institution: "St. Mary's University",
-    period: "2022 – 2026",
+    period: "2022 to 2026",
     location: "Addis Ababa, Ethiopia",
     description: "Strong foundation in Computer Science with focus on software engineering, algorithms, and data structures.",
-    icon: <GraduationCap size={20} />
+    logo: "./edu/st%20Mary%27s%20Unversisity%20.jpg"
   }
 ];
 
@@ -273,6 +296,19 @@ const certLogosCol2 = [
 ];
 
 const carouselProjects: CarouselProject[] = [
+  {
+    id: 6,
+    title: "QR Anywhere",
+    description:
+      "Flutter app for scanning QR codes (even on the same device) and generating unlimited offline QR codes for URLs, text, Wi-Fi, email, phone numbers, and contact cards, generated locally in memory with no account required.",
+    video: "./videos/QR-Anywhere.mp4",
+    technologies: ["Flutter", "Offline First", "Tilet Tech", "Warren Secure", "In Memory QR"],
+    github: "",
+    demo: "https://lnkd.in/p/eb_-gX8p",
+    demoLabel: "View LinkedIn Post",
+    securityBadge: "Local In Memory · Zero History",
+    securityScore: "Secured by Warren Secure"
+  },
   {
     id: 1,
     title: "XDose B2B Pharma",
@@ -346,13 +382,542 @@ const staggerContainer = {
   visible: { opacity: 1, transition: { staggerChildren: 0.12 } }
 };
 
-const scaleIn = {
-  hidden: { scale: 0.96, opacity: 0 },
-  visible: { scale: 1, opacity: 1, transition: { duration: 0.5, ease: EASE } }
-};
+const S_CURVE_PATH = "M 22 0 C 22 18, 38 32, 22 50 C 6 68, 22 82, 22 100";
+
+/* ── Masked Line Reveal Heading (Tibebe [data-lines] style) ── */
+function MaskedHeading({ children, className = "section-title" }: { children: string; className?: string }) {
+  return (
+    <h2 className={className}>
+      <span className="reveal-line-mask">
+        <motion.span
+          className="reveal-line-inner"
+          initial={{ y: "110%" }}
+          whileInView={{ y: "0%" }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.9, ease: EASE }}
+        >
+          {children}
+        </motion.span>
+      </span>
+    </h2>
+  );
+}
+
+/* ── Scroll-Driven Project Timeline Item ───────────────────── */
+type ProjectEntry = (typeof projects)[number];
+
+function ProjectTimelineItem({
+  project,
+  isLast,
+}: {
+  project: ProjectEntry;
+  isLast: boolean;
+}) {
+  const itemRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: itemRef,
+    offset: ["start 85%", "end 32%"],
+  });
+
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 150,
+    damping: 28,
+    mass: 0.2,
+    restDelta: 0.001,
+  });
+
+  const drawOffset = useTransform(smoothScroll, [0.05, 0.92], [1, 0]);
+  const streakOffset = useTransform(smoothScroll, [0, 1], [0.24, -1]);
+  const streakOpacity = useTransform(smoothScroll, [0, 0.08, 0.9, 1], [0, 1, 1, 0]);
+  const nodeScale = useTransform(smoothScroll, [0, 0.18, 0.55], [0.92, 1.08, 1]);
+  const nodeBorderColor = useTransform(
+    smoothScroll,
+    [0, 0.22],
+    ["rgba(255, 255, 255, 0.14)", "rgba(255, 255, 255, 0.78)"]
+  );
+  const cardY = useTransform(smoothScroll, [0, 0.28], [28, 0]);
+  const cardOpacity = useTransform(smoothScroll, [0, 0.24], [0.35, 1]);
+  const cardClip = useTransform(
+    smoothScroll,
+    [0, 0.3],
+    ["inset(8% 0% 8% 0% round 16px)", "inset(0% 0% 0% 0% round 16px)"]
+  );
+
+  return (
+    <div ref={itemRef} className="timeline-item">
+      <div className="timeline-node-col">
+        <motion.div
+          className="timeline-icon"
+          style={{
+            scale: nodeScale,
+            borderColor: nodeBorderColor,
+          }}
+        >
+          {project.icon}
+        </motion.div>
+
+        {!isLast && (
+          <div className="timeline-curve-connector" aria-hidden="true">
+            <svg
+              className="timeline-curve-svg"
+              viewBox="0 0 44 100"
+              preserveAspectRatio="none"
+            >
+              {/* Subtle Guide Track — Exact S-Curve Shape */}
+              <path
+                d={S_CURVE_PATH}
+                stroke="rgba(255, 255, 255, 0.12)"
+                strokeWidth="1.5"
+                fill="none"
+                vectorEffect="non-scaling-stroke"
+              />
+
+              {/* Soft White Ambient Trail Driven by Scroll */}
+              <motion.path
+                d={S_CURVE_PATH}
+                pathLength={1}
+                stroke="rgba(255, 255, 255, 0.22)"
+                strokeWidth="6"
+                strokeLinecap="round"
+                fill="none"
+                vectorEffect="non-scaling-stroke"
+                strokeDasharray="1"
+                style={{ strokeDashoffset: drawOffset }}
+              />
+
+              {/* Primary Pure-White S-Curve Drawing on Scroll */}
+              <motion.path
+                d={S_CURVE_PATH}
+                pathLength={1}
+                stroke="#ffffff"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                fill="none"
+                vectorEffect="non-scaling-stroke"
+                strokeDasharray="1"
+                style={{ strokeDashoffset: drawOffset }}
+              />
+
+              {/* Wide Soft Halo Behind Moving Light Streak */}
+              <motion.path
+                d={S_CURVE_PATH}
+                pathLength={1}
+                stroke="rgba(255, 255, 255, 0.35)"
+                strokeWidth="9"
+                strokeLinecap="round"
+                fill="none"
+                vectorEffect="non-scaling-stroke"
+                strokeDasharray="0.24 1"
+                style={{
+                  strokeDashoffset: streakOffset,
+                  opacity: streakOpacity,
+                }}
+              />
+
+              {/* Crisp Luminous Scroll-Synced Light Streak Moving Along Curve */}
+              <motion.path
+                d={S_CURVE_PATH}
+                pathLength={1}
+                stroke="#ffffff"
+                strokeWidth="3"
+                strokeLinecap="round"
+                fill="none"
+                vectorEffect="non-scaling-stroke"
+                strokeDasharray="0.24 1"
+                style={{
+                  strokeDashoffset: streakOffset,
+                  opacity: streakOpacity,
+                }}
+              />
+            </svg>
+          </div>
+        )}
+      </div>
+
+      <motion.div
+        className="timeline-content"
+        style={{ y: cardY, opacity: cardOpacity, clipPath: cardClip }}
+      >
+        <div className="timeline-header">
+          <h3>{project.title}</h3>
+          <span className="timeline-period">{project.period}</span>
+        </div>
+        <h4>{project.company} · {project.employmentType} · {project.location}</h4>
+        <p className="timeline-description">{project.description}</p>
+
+        <div className="project-technologies">
+          {project.technologies.map((t, j) => (
+            <span key={j} className="tech-tag">{t}</span>
+          ))}
+        </div>
+
+        <div className="experience-achievements">
+          <h5>Key Achievements</h5>
+          <ul>
+            {project.achievements.map((a, j) => (
+              <li key={j}>{a}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem', flexWrap: 'wrap' }}>
+          <motion.a
+            href={project.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="github-profile-link"
+            whileTap={{ scale: 0.97 }}
+          >
+            <Github size={14} />
+            <span>Repository</span>
+            <ExternalLink size={11} />
+          </motion.a>
+          {project.demo && project.demo !== '#' && (
+            <motion.a
+              href={project.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="github-profile-link"
+              whileTap={{ scale: 0.97 }}
+            >
+              <ExternalLink size={14} />
+              <span>Live Demo</span>
+            </motion.a>
+          )}
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+/* ── Profile: Left-to-Right Telemetry Wipe Reveal (Abliteration style) ── */
+function AboutScrollBio({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 90%", "center 55%"],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 130, damping: 26, restDelta: 0.001 });
+  const clipPath = useTransform(smooth, [0, 1], ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)"]);
+  const x = useTransform(smooth, [0, 1], [-18, 0]);
+  const opacity = useTransform(smooth, [0, 0.3], [0.25, 1]);
+
+  return (
+    <motion.div ref={ref} className="about-text" style={{ clipPath, x, opacity }}>
+      {children}
+    </motion.div>
+  );
+}
+
+/* ── Profile Stats: Subtle Counter-Drift Rise ──────────────── */
+function SecurityStatsScrollBar({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 92%", "center 60%"],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 26, restDelta: 0.001 });
+  const y = useTransform(smooth, [0, 1], [28, 0]);
+  const scale = useTransform(smooth, [0, 1], [0.96, 1]);
+  const opacity = useTransform(smooth, [0, 0.45], [0.2, 1]);
+
+  return (
+    <motion.div
+      ref={ref}
+      className="security-stats-container"
+      style={{ marginTop: '1.5rem', y, scale, opacity }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/* ── Skills: Converging Bento Axis-In Drift ────────────────── */
+type SkillEntry = (typeof skills)[number];
+
+function SkillScrollCard({ skill, index }: { skill: SkillEntry; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 92%", "center 60%"],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
+  const col = index % 3;
+  const startX = col === 0 ? -24 : col === 2 ? 24 : 0;
+  const startY = col === 1 ? 42 : 28;
+  const x = useTransform(smooth, [0, 1], [startX, 0]);
+  const y = useTransform(smooth, [0, 1], [startY, 0]);
+  const scale = useTransform(smooth, [0, 1], [0.94, 1]);
+  const opacity = useTransform(smooth, [0, 0.55], [0.18, 1]);
+
+  return (
+    <motion.div
+      ref={ref}
+      className="kirubel-skill-card"
+      style={{ x, y, scale, opacity }}
+    >
+      <div className="kirubel-skill-top">
+        <div className="kirubel-skill-icon-wrap" style={{ color: skill.color }}>
+          {skill.icon}
+        </div>
+        <div>
+          <h3 className="kirubel-skill-name">{skill.name}</h3>
+        </div>
+      </div>
+
+      <p className="kirubel-skill-desc">{skill.description}</p>
+
+      <ul className="kirubel-skill-pills">
+        {skill.tools.map((t, j) => (
+          <li key={j} className="kirubel-skill-pill">
+            <span className="kirubel-skill-pill-dot" style={{ backgroundColor: skill.color }} />
+            <span>{t}</span>
+          </li>
+        ))}
+      </ul>
+    </motion.div>
+  );
+}
+
+/* ── Experience: Sticky Deck-of-Cards Scale-Back (Tibebe style) ── */
+type ExperienceEntry = (typeof experiences)[number];
+
+function ExperienceStackCard({
+  exp,
+  index,
+  total,
+  onOpenGallery,
+}: {
+  exp: ExperienceEntry;
+  index: number;
+  total: number;
+  onOpenGallery?: (images: GalleryImage[], startIndex: number) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 130, damping: 28, restDelta: 0.001 });
+  const isLast = index === total - 1;
+  const scale = useTransform(smooth, [0, 1], [1, isLast ? 1 : 0.94]);
+  const opacity = useTransform(smooth, [0, 1], [1, isLast ? 1 : 0.65]);
+
+  return (
+    <div
+      ref={ref}
+      className="kirubel-exp-sticky-wrap"
+      style={{ "--stack-i": index } as CSSProperties}
+    >
+      <motion.div
+        className="kirubel-exp-card"
+        style={{ scale, opacity }}
+      >
+        <div className="kirubel-exp-header">
+          <div className="kirubel-exp-title-block">
+            <div className="kirubel-exp-icon-pill">
+              <img src={exp.logo} alt={exp.company} className="kirubel-exp-logo-img" />
+            </div>
+            <div>
+              <h3 className="kirubel-exp-role">{exp.title}</h3>
+              <div className="kirubel-exp-company-row">
+                <span className="kirubel-exp-company">{exp.company}</span>
+                <span className="kirubel-exp-dot">·</span>
+                <span className="kirubel-exp-type">{exp.employmentType}</span>
+                <span className="kirubel-exp-dot">·</span>
+                <span className="kirubel-exp-loc">{exp.location}</span>
+              </div>
+            </div>
+          </div>
+
+          <span className="kirubel-exp-period">{exp.period}</span>
+        </div>
+
+        {exp.badge && (
+          <div className="kirubel-exp-highlight-badge">
+            <CheckCircle2 size={13} />
+            <span>{exp.badge}</span>
+          </div>
+        )}
+
+        <p className="kirubel-exp-description">{exp.description}</p>
+
+        <div className="kirubel-exp-achievements">
+          <h4 className="kirubel-exp-section-title">Key Responsibilities &amp; Impact</h4>
+          <ul>
+            {exp.achievements.map((a, j) => (
+              <li key={j}>
+                <span className="kirubel-exp-bullet">›</span>
+                <span>{a}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Internship Photo Gallery Strip */}
+        {exp.gallery && exp.gallery.length > 0 && (
+          <div className="kirubel-exp-gallery">
+            <div className="kirubel-exp-gallery-head">
+              <span className="kirubel-exp-section-title">Internship Highlights</span>
+              <span className="kirubel-exp-gallery-count">{exp.gallery.length} photos</span>
+            </div>
+            <div className="kirubel-exp-gallery-grid">
+              {exp.gallery.map((img, gIdx) => (
+                <button
+                  key={gIdx}
+                  type="button"
+                  className="kirubel-exp-thumb-btn"
+                  onClick={() => onOpenGallery?.(exp.gallery!, gIdx)}
+                  aria-label={`View ${img.label}`}
+                >
+                  <img
+                    src={img.src}
+                    alt={img.label}
+                    className="kirubel-exp-thumb-img"
+                    loading="lazy"
+                  />
+                  <span className="kirubel-exp-thumb-overlay">
+                    <Eye size={14} />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Infinite Horizontal Marquee Ticker for Tech Tags */}
+        <div className="kirubel-exp-marquee-wrapper" title="Scrolls continuously">
+          <div className="kirubel-exp-marquee-track">
+            {exp.technologies.map((t, j) => (
+              <span key={`a-${j}`} className="kirubel-exp-tag">{t}</span>
+            ))}
+            {exp.technologies.map((t, j) => (
+              <span key={`b-${j}`} className="kirubel-exp-tag">{t}</span>
+            ))}
+            {exp.technologies.map((t, j) => (
+              <span key={`c-${j}`} className="kirubel-exp-tag">{t}</span>
+            ))}
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+/* ── Education: Opposing Horizontal Split-Slide ────────────── */
+type EducationEntry = (typeof education)[number];
+
+function EducationSplitCard({ edu, index }: { edu: EducationEntry; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 92%", "center 60%"],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
+  const fromLeft = index % 2 === 0;
+  const x = useTransform(smooth, [0, 1], [fromLeft ? -52 : 52, 0]);
+  const rotate = useTransform(smooth, [0, 1], [fromLeft ? -1.4 : 1.4, 0]);
+  const opacity = useTransform(smooth, [0, 0.5], [0.15, 1]);
+
+  return (
+    <motion.div
+      ref={ref}
+      className="education-card"
+      style={{ x, rotate, opacity }}
+    >
+      <div className="education-icon">
+        <img
+          src={edu.logo}
+          alt={edu.institution}
+          className="education-logo-img"
+          loading="lazy"
+        />
+      </div>
+      <div className="education-content">
+        <h3>{edu.degree}</h3>
+        <h4>{edu.institution}</h4>
+        <span className="education-period">{edu.period}</span>
+        <p>{edu.description}</p>
+        {edu.mentor && (
+          <div className="education-mentor-pill">
+            <img
+              src={edu.mentor.logo}
+              alt={edu.mentor.name}
+              className="education-mentor-logo"
+              loading="lazy"
+            />
+            <span className="education-mentor-text">
+              <span className="education-mentor-label">Mentored by</span>
+              <span className="education-mentor-name">{edu.mentor.name}</span>
+            </span>
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
+/* ── Certifications: Center-Out Aperture Expand ────────────── */
+function CertsApertureCard({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 92%", "center 58%"],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
+  const scale = useTransform(smooth, [0, 1], [0.91, 1]);
+  const clipPath = useTransform(
+    smooth,
+    [0, 1],
+    ["inset(6% 6% 6% 6% round 18px)", "inset(0% 0% 0% 0% round 16px)"]
+  );
+  const opacity = useTransform(smooth, [0, 0.4], [0.25, 1]);
+
+  return (
+    <motion.div
+      ref={ref}
+      className="kirubel-certs-card"
+      style={{ scale, clipPath, opacity }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/* ── CTA: Aperture Zoom-In Reveal ──────────────────────────── */
+function CtaApertureBlock({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 92%", "center 60%"],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
+  const scale = useTransform(smooth, [0, 1], [0.92, 1]);
+  const y = useTransform(smooth, [0, 1], [32, 0]);
+  const opacity = useTransform(smooth, [0, 0.45], [0.25, 1]);
+
+  return (
+    <motion.div
+      ref={ref}
+      className="cta-container"
+      style={{ scale, y, opacity }}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 /* ── Component ─────────────────────────────────────────────── */
 export default function Portfolio() {
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroSmooth = useSpring(heroScroll, { stiffness: 120, damping: 24, restDelta: 0.001 });
+  const heroContentY = useTransform(heroSmooth, [0, 1], [0, -34]);
+  const heroContentOpacity = useTransform(heroSmooth, [0, 0.9], [1, 0.45]);
+  const heroAvatarY = useTransform(heroSmooth, [0, 1], [0, -16]);
   const [showContactModal, setShowContactModal] = useState(false);
   const [showCVModal, setShowCVModal]           = useState(false);
   const [isDownloading, setIsDownloading]       = useState(false);
@@ -360,6 +925,34 @@ export default function Portfolio() {
   const [carouselBgImage, setCarouselBgImage]   = useState<string>(
     carouselProjects[0]?.backgroundImage || carouselProjects[0]?.image || ''
   );
+  const [galleryLightbox, setGalleryLightbox]   = useState<{ images: GalleryImage[]; index: number } | null>(null);
+
+  useEffect(() => {
+    if (showContactModal || showCVModal || galleryLightbox) {
+      pauseSmoothScroll();
+    } else {
+      resumeSmoothScroll();
+    }
+  }, [showContactModal, showCVModal, galleryLightbox]);
+
+  useEffect(() => {
+    if (!galleryLightbox) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setGalleryLightbox(null);
+      } else if (e.key === "ArrowRight") {
+        setGalleryLightbox((prev) =>
+          prev ? { ...prev, index: (prev.index + 1) % prev.images.length } : null
+        );
+      } else if (e.key === "ArrowLeft") {
+        setGalleryLightbox((prev) =>
+          prev ? { ...prev, index: (prev.index - 1 + prev.images.length) % prev.images.length } : null
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [galleryLightbox]);
 
   const handleDownloadCV = useCallback(() => {
     setIsDownloading(true);
@@ -437,19 +1030,20 @@ export default function Portfolio() {
       <Navbar onOpenContact={() => setShowContactModal(true)} />
 
       {/* ── HERO / INTRO (Kirubel Kibru Reference Design) ────── */}
-      <section id="hero" className="portfolio-hero">
+      <section ref={heroRef} id="hero" className="portfolio-hero">
         <motion.div
           className="kirubel-hero-wrapper"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.05 }}
           variants={staggerContainer}
+          style={{ y: heroContentY, opacity: heroContentOpacity }}
         >
           {/* ── Section 0: Profile Intro ── */}
           <motion.div variants={fadeInUp} className="kirubel-hero-section">
-            <div className="kirubel-avatar-wrap">
+            <motion.div className="kirubel-avatar-wrap" style={{ y: heroAvatarY }}>
               <img src={profileImg} alt="Niftalem Awel" className="kirubel-avatar" />
-            </div>
+            </motion.div>
 
             <div className="kirubel-info-body">
               <div className="kirubel-eyebrow-row">
@@ -476,11 +1070,11 @@ export default function Portfolio() {
               <h1 className="kirubel-title">Niftalem Awel</h1>
 
               <p className="kirubel-subtitle">
-                Tilet &amp; Warren · AI &amp; Cyber Security Engineer · Full-Stack Developer
+                Tilet &amp; Warren · AI &amp; Cyber Security Engineer · Full Stack Developer
               </p>
 
               <p className="kirubel-bio">
-                Founder of tech startups <strong>Tilet</strong> and <strong>Warren</strong>. Builds secure, scalable web and mobile applications using modern technologies — specialized in clean architecture, AI/ML integration, and robust security protocols.
+                Founder of tech startups <strong>Tilet</strong> and <strong>Warren</strong>. Builds secure, scalable web and mobile applications using modern technologies, specialized in clean architecture, AI/ML integration, and robust security protocols.
               </p>
 
               {/* Kirubel Tech Stack Pills — Infinite Horizontal Marquee */}
@@ -620,7 +1214,7 @@ export default function Portfolio() {
             {/* Slot 3: Trusted Experience with Vertical Moving Logos */}
             <div
               className="kirubel-stat-card kirubel-vertical-marquee-card"
-              onClick={() => document.querySelector('.portfolio-experience')?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={() => scrollToElement('.portfolio-experience', -44)}
               title="Click to view Experience"
             >
               <div className="kirubel-stat-header">
@@ -628,10 +1222,8 @@ export default function Portfolio() {
                   <div className="kirubel-vertical-marquee-track">
                     {[
                       { name: "INSA", logo: insaLogo },
-                      { name: "Phoenixopia", logo: phoenixLogo },
                       { name: "PEDS", logo: pedsLogo },
                       { name: "INSA", logo: insaLogo },
-                      { name: "Phoenixopia", logo: phoenixLogo },
                       { name: "PEDS", logo: pedsLogo },
                     ].map((c, idx) => (
                       <div key={idx} className="kirubel-v-item">
@@ -771,18 +1363,11 @@ export default function Portfolio() {
         >
           <motion.div variants={fadeInUp} className="section-header">
             <span className="section-subtitle">Who I am</span>
-            <h2 className="section-title">Profile</h2>
+            <MaskedHeading>Profile</MaskedHeading>
             <div className="section-divider" />
             
-            {/* Security Stats Bar (Clean White Accents) */}
-            <motion.div 
-              className="security-stats-container"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: EASE }}
-              viewport={{ once: true }}
-              style={{ marginTop: '1.5rem' }}
-            >
+            {/* Security Stats Bar (Clean White Accents + Counter-Drift Scroll) */}
+            <SecurityStatsScrollBar>
               <div className="security-stat-item">
                 <Shield size={16} /> 
                 <span><strong>100%</strong> Secure API Rate</span>
@@ -795,7 +1380,7 @@ export default function Portfolio() {
                 <Code size={16} /> 
                 <span><strong>JWT / RBAC</strong> Implemented</span>
               </div>
-            </motion.div>
+            </SecurityStatsScrollBar>
 
             {/* Link to Security Assessment Reports Hub */}
             <motion.div
@@ -828,11 +1413,11 @@ export default function Portfolio() {
             </motion.div>
           </motion.div>
 
-          <motion.div variants={fadeInUp} className="about-text">
+          <AboutScrollBio>
             <p>
-              I am a <strong>Full Stack, AI, and Cyber Security Engineer</strong> and founder of startups <strong>Tilet</strong> and <strong>Warren</strong>, specializing in scalable web and mobile applications. I focus on clean architecture, secure systems, penetration testing, performance optimization, and integrating machine learning into real-world solutions.
+              I am a <strong>Full Stack, AI, and Cyber Security Engineer</strong> and founder of startups <strong>Tilet</strong> and <strong>Warren</strong>, specializing in scalable web and mobile applications. I focus on clean architecture, secure systems, penetration testing, performance optimization, and integrating machine learning into real world solutions.
             </p>
-          </motion.div>
+          </AboutScrollBio>
         </motion.div>
       </section>
 
@@ -847,37 +1432,13 @@ export default function Portfolio() {
         >
           <motion.div variants={fadeInUp} className="section-header">
             <span className="section-subtitle">Expertise</span>
-            <h2 className="section-title">Technical Skills</h2>
+            <MaskedHeading>Technical Skills</MaskedHeading>
             <div className="section-divider" />
           </motion.div>
 
           <div className="kirubel-skills-grid">
             {skills.map((skill, i) => (
-              <motion.div
-                key={i}
-                className="kirubel-skill-card"
-                variants={scaleIn}
-              >
-                <div className="kirubel-skill-top">
-                  <div className="kirubel-skill-icon-wrap" style={{ color: skill.color }}>
-                    {skill.icon}
-                  </div>
-                  <div>
-                    <h3 className="kirubel-skill-name">{skill.name}</h3>
-                  </div>
-                </div>
-
-                <p className="kirubel-skill-desc">{skill.description}</p>
-
-                <ul className="kirubel-skill-pills">
-                  {skill.tools.map((t, j) => (
-                    <li key={j} className="kirubel-skill-pill">
-                      <span className="kirubel-skill-pill-dot" style={{ backgroundColor: skill.color }} />
-                      <span>{t}</span>
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
+              <SkillScrollCard key={i} skill={skill} index={i} />
             ))}
           </div>
         </motion.div>
@@ -894,69 +1455,21 @@ export default function Portfolio() {
         >
           <motion.div variants={fadeInUp} className="section-header">
             <span className="section-subtitle">Career Journey</span>
-            <h2 className="section-title">Work Experience</h2>
+            <MaskedHeading>Work Experience</MaskedHeading>
             <div className="section-divider" />
           </motion.div>
 
           <div className="kirubel-exp-list">
             {experiences.map((exp, i) => (
-              <motion.div key={i} className="kirubel-exp-card" variants={fadeInUp}>
-                <div className="kirubel-exp-header">
-                  <div className="kirubel-exp-title-block">
-                    <div className="kirubel-exp-icon-pill">
-                      <img src={exp.logo} alt={exp.company} className="kirubel-exp-logo-img" />
-                    </div>
-                    <div>
-                      <h3 className="kirubel-exp-role">{exp.title}</h3>
-                      <div className="kirubel-exp-company-row">
-                        <span className="kirubel-exp-company">{exp.company}</span>
-                        <span className="kirubel-exp-dot">·</span>
-                        <span className="kirubel-exp-type">{exp.employmentType}</span>
-                        <span className="kirubel-exp-dot">·</span>
-                        <span className="kirubel-exp-loc">{exp.location}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <span className="kirubel-exp-period">{exp.period}</span>
-                </div>
-
-                {exp.badge && (
-                  <div className="kirubel-exp-highlight-badge">
-                    <CheckCircle2 size={13} />
-                    <span>{exp.badge}</span>
-                  </div>
-                )}
-
-                <p className="kirubel-exp-description">{exp.description}</p>
-
-                <div className="kirubel-exp-achievements">
-                  <h4 className="kirubel-exp-section-title">Key Responsibilities &amp; Impact</h4>
-                  <ul>
-                    {exp.achievements.map((a, j) => (
-                      <li key={j}>
-                        <span className="kirubel-exp-bullet">›</span>
-                        <span>{a}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Infinite Horizontal Marquee Ticker for Tech Tags */}
-                <div className="kirubel-exp-marquee-wrapper" title="Scrolls continuously">
-                  <div className="kirubel-exp-marquee-track">
-                    {exp.technologies.map((t, j) => (
-                      <span key={`a-${j}`} className="kirubel-exp-tag">{t}</span>
-                    ))}
-                    {exp.technologies.map((t, j) => (
-                      <span key={`b-${j}`} className="kirubel-exp-tag">{t}</span>
-                    ))}
-                    {exp.technologies.map((t, j) => (
-                      <span key={`c-${j}`} className="kirubel-exp-tag">{t}</span>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
+              <ExperienceStackCard
+                key={i}
+                exp={exp}
+                index={i}
+                total={experiences.length}
+                onOpenGallery={(images, startIndex) =>
+                  setGalleryLightbox({ images, index: startIndex })
+                }
+              />
             ))}
           </div>
         </motion.div>
@@ -973,103 +1486,17 @@ export default function Portfolio() {
         >
           <motion.div variants={fadeInUp} className="section-header">
             <span className="section-subtitle">Production Applications</span>
-            <h2 className="section-title">Projects</h2>
+            <MaskedHeading>Projects</MaskedHeading>
             <div className="section-divider" />
           </motion.div>
 
           <div className="timeline snake-timeline">
             {projects.map((proj, i) => (
-              <motion.div key={i} className="timeline-item" variants={fadeInUp}>
-                <div className="timeline-node-col">
-                  <div className="timeline-icon">{proj.icon}</div>
-
-                  {i < projects.length - 1 && (
-                    <div className="timeline-curve-connector" aria-hidden="true">
-                      <svg
-                        className="timeline-curve-svg"
-                        viewBox="0 0 44 100"
-                        preserveAspectRatio="none"
-                      >
-                        <defs>
-                          <linearGradient id={`curveGrad-${i}`} x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.2" />
-                            <stop offset="50%" stopColor="#ffffff" stopOpacity="0.85" />
-                            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.2" />
-                          </linearGradient>
-                        </defs>
-
-                        {/* Subtle Background Guide Curve */}
-                        <path
-                          d="M 22 0 C 22 18, 38 32, 22 50 C 6 68, 22 82, 22 100"
-                          stroke="rgba(255, 255, 255, 0.08)"
-                          strokeWidth="2"
-                          fill="none"
-                        />
-
-                        {/* Primary Elegant Animated S-Curve (White) */}
-                        <path
-                          d="M 22 0 C 22 18, 38 32, 22 50 C 6 68, 22 82, 22 100"
-                          stroke={`url(#curveGrad-${i})`}
-                          strokeWidth="1.5"
-                          strokeDasharray="4 3"
-                          fill="none"
-                          className="timeline-curve-flow"
-                        />
-                      </svg>
-                    </div>
-                  )}
-                </div>
-
-                <div className="timeline-content">
-                  <div className="timeline-header">
-                    <h3>{proj.title}</h3>
-                    <span className="timeline-period">{proj.period}</span>
-                  </div>
-                  <h4>{proj.company} · {proj.employmentType} · {proj.location}</h4>
-                  <p className="timeline-description">{proj.description}</p>
-
-                  <div className="project-technologies">
-                    {proj.technologies.map((t, j) => (
-                      <span key={j} className="tech-tag">{t}</span>
-                    ))}
-                  </div>
-
-                  <div className="experience-achievements">
-                    <h5>Key Achievements</h5>
-                    <ul>
-                      {proj.achievements.map((a, j) => (
-                        <li key={j}>{a}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem', flexWrap: 'wrap' }}>
-                    <motion.a
-                      href={proj.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="github-profile-link"
-                      whileTap={{ scale: 0.97 }}
-                    >
-                      <Github size={14} />
-                      <span>Repository</span>
-                      <ExternalLink size={11} />
-                    </motion.a>
-                    {proj.demo && proj.demo !== '#' && (
-                      <motion.a
-                        href={proj.demo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="github-profile-link"
-                        whileTap={{ scale: 0.97 }}
-                      >
-                        <ExternalLink size={14} />
-                        <span>Live Demo</span>
-                      </motion.a>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
+              <ProjectTimelineItem
+                key={i}
+                project={proj}
+                isLast={i === projects.length - 1}
+              />
             ))}
           </div>
         </motion.div>
@@ -1086,21 +1513,13 @@ export default function Portfolio() {
         >
           <motion.div variants={fadeInUp} className="section-header">
             <span className="section-subtitle">Foundation</span>
-            <h2 className="section-title">Education</h2>
+            <MaskedHeading>Education</MaskedHeading>
             <div className="section-divider" />
           </motion.div>
 
           <div className="education-grid">
             {education.map((edu, i) => (
-              <motion.div key={i} className="education-card" variants={scaleIn}>
-                <div className="education-icon">{edu.icon}</div>
-                <div className="education-content">
-                  <h3>{edu.degree}</h3>
-                  <h4>{edu.institution}</h4>
-                  <span className="education-period">{edu.period}</span>
-                  <p>{edu.description}</p>
-                </div>
-              </motion.div>
+              <EducationSplitCard key={i} edu={edu} index={i} />
             ))}
           </div>
         </motion.div>
@@ -1117,12 +1536,12 @@ export default function Portfolio() {
         >
           <motion.div variants={fadeInUp} className="section-header">
             <span className="section-subtitle">Credentials</span>
-            <h2 className="section-title">Certifications</h2>
+            <MaskedHeading>Certifications</MaskedHeading>
             <div className="section-divider" />
           </motion.div>
 
-          {/* Kirubel-Style Certificates Hub Showcase Card with Vertical Scrolling Logos */}
-          <motion.div variants={fadeInUp} className="kirubel-certs-card">
+          {/* Kirubel-Style Certificates Hub Showcase Card with Aperture Scroll Reveal */}
+          <CertsApertureCard>
             <div className="kirubel-certs-card-inner">
               <div className="kirubel-certs-info-side">
                 <div className="kirubel-certs-header">
@@ -1179,64 +1598,62 @@ export default function Portfolio() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </CertsApertureCard>
         </motion.div>
       </section>
 
-      {/* ── CAROUSEL SHOWCASE ────────────────────────────────── */}
-      <section
-        id="carousel"
-        className="portfolio-carousel-showcase"
-        style={{
-          backgroundImage: `url(${carouselBgImage})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundAttachment: 'fixed',
-          position: 'relative',
-          isolation: 'isolate',
-          transition: 'background-image 0.5s ease-in-out',
-        }}
-      >
-        <div style={{
-          position: 'absolute', inset: 0,
-          backgroundColor: 'rgba(5,5,5,0.82)',
-          backdropFilter: 'blur(2px)',
-          WebkitBackdropFilter: 'blur(2px)',
-          zIndex: 1,
-        }} />
+      {/* ── FEATURED PROJECTS (Tibebe-Style Pinned Horizontal Showcase on Desktop, Carousel on Mobile) ── */}
+      <section id="carousel" className="portfolio-featured-showcase">
+        <div className="hws-desktop-only">
+          <HorizontalWorkShowcase projects={carouselProjects} />
+        </div>
 
-        <motion.div
-          className="carousel-showcase-container"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.05 }}
-          variants={staggerContainer}
-          style={{ position: 'relative', zIndex: 2 }}
+        <div
+          className="hws-mobile-only portfolio-carousel-showcase"
+          style={{
+            backgroundImage: `url(${carouselBgImage})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            position: 'relative',
+            isolation: 'isolate',
+            transition: 'background-image 0.5s ease-in-out',
+          }}
         >
-          <motion.div variants={fadeInUp} className="section-header">
-            <span className="section-subtitle">Interactive Showcase</span>
-            <h2 className="section-title">Featured Projects</h2>
-            <div className="section-divider" />
-          </motion.div>
+          <div style={{
+            position: 'absolute', inset: 0,
+            backgroundColor: 'rgba(5,5,5,0.82)',
+            backdropFilter: 'blur(2px)',
+            WebkitBackdropFilter: 'blur(2px)',
+            zIndex: 1,
+          }} />
 
-          <motion.div variants={fadeInUp}>
-            <ProjectCarousel
-              projects={carouselProjects}
-              onFocusChange={handleCarouselFocusChange}
-            />
+          <motion.div
+            className="carousel-showcase-container"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.05 }}
+            variants={staggerContainer}
+            style={{ position: 'relative', zIndex: 2 }}
+          >
+            <motion.div variants={fadeInUp} className="section-header">
+              <span className="section-subtitle">Interactive Showcase</span>
+              <MaskedHeading>Featured Projects</MaskedHeading>
+              <div className="section-divider" />
+            </motion.div>
+
+            <motion.div variants={fadeInUp}>
+              <ProjectCarousel
+                projects={carouselProjects}
+                onFocusChange={handleCarouselFocusChange}
+              />
+            </motion.div>
           </motion.div>
-        </motion.div>
+        </div>
       </section>
 
       {/* ── CTA ──────────────────────────────────────────────── */}
       <section className="portfolio-cta">
-        <motion.div
-          className="cta-container"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          viewport={{ once: true }}
-        >
+        <CtaApertureBlock>
           <h2>Let's build something remarkable.</h2>
           <p>Have a vision? I'll help you engineer it into reality.</p>
           <motion.button
@@ -1247,7 +1664,7 @@ export default function Portfolio() {
             Start a Conversation
             <ArrowRight size={15} />
           </motion.button>
-        </motion.div>
+        </CtaApertureBlock>
       </section>
 
       {/* ── CONTACT MODAL (Kirubel Luxury Modern Redesign) ───── */}
@@ -1255,6 +1672,7 @@ export default function Portfolio() {
         {showContactModal && (
           <motion.div
             className="modal-overlay"
+            data-lenis-prevent
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -1272,7 +1690,7 @@ export default function Portfolio() {
                 <div className="contact-modal-title-group">
                   <div className="contact-modal-badge">
                     <span className="kirubel-live-dot" />
-                    <span>Available for Full-time Roles &amp; Contracts</span>
+                    <span>Available for Full time Roles &amp; Contracts</span>
                   </div>
                   <h2 className="contact-modal-heading">Let's Connect</h2>
                   <p className="contact-modal-desc">
@@ -1393,6 +1811,7 @@ export default function Portfolio() {
         {showCVModal && (
           <motion.div 
             className="intro-modal-overlay"
+            data-lenis-prevent
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -1437,7 +1856,7 @@ export default function Portfolio() {
                     </div>
                     <div>
                       <h4>Download CV</h4>
-                      <p>Save to your device — PDF</p>
+                      <p>Save to your device (PDF)</p>
                     </div>
                   </motion.button>
 
@@ -1462,6 +1881,82 @@ export default function Portfolio() {
                   <span className="intro-modal-sep">·</span>
                   <span>PDF · Optimised for web &amp; print</span>
                 </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── INTERNSHIP GALLERY LIGHTBOX ─────────────────────── */}
+      <AnimatePresence>
+        {galleryLightbox && (
+          <motion.div
+            className="insa-lightbox-overlay"
+            data-lenis-prevent
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setGalleryLightbox(null)}
+          >
+            <motion.div
+              className="insa-lightbox-shell"
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              transition={{ duration: 0.28, ease: EASE }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="insa-lightbox-top">
+                <span className="insa-lightbox-label">
+                  {galleryLightbox.images[galleryLightbox.index]?.label}
+                </span>
+                <span className="insa-lightbox-counter">
+                  {galleryLightbox.index + 1} / {galleryLightbox.images.length}
+                </span>
+                <button
+                  type="button"
+                  className="insa-lightbox-close"
+                  onClick={() => setGalleryLightbox(null)}
+                  aria-label="Close image preview"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="insa-lightbox-stage">
+                <button
+                  type="button"
+                  className="insa-lightbox-nav prev"
+                  onClick={() =>
+                    setGalleryLightbox((prev) =>
+                      prev
+                        ? { ...prev, index: (prev.index - 1 + prev.images.length) % prev.images.length }
+                        : null
+                    )
+                  }
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+
+                <img
+                  src={galleryLightbox.images[galleryLightbox.index]?.src}
+                  alt={galleryLightbox.images[galleryLightbox.index]?.label}
+                  className="insa-lightbox-img"
+                />
+
+                <button
+                  type="button"
+                  className="insa-lightbox-nav next"
+                  onClick={() =>
+                    setGalleryLightbox((prev) =>
+                      prev ? { ...prev, index: (prev.index + 1) % prev.images.length } : null
+                    )
+                  }
+                  aria-label="Next image"
+                >
+                  <ChevronRight size={20} />
+                </button>
               </div>
             </motion.div>
           </motion.div>

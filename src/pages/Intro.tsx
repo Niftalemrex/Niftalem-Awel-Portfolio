@@ -108,7 +108,7 @@ export default function Intro() {
       color: "#c9a84c",
     },
     { 
-      label: "Full-Stack Engineer", 
+      label: "Full Stack Engineer", 
       icon: <Code size={14} />, 
       description: "Creating scalable and secure web applications",
       color: "#b09060",
@@ -116,7 +116,7 @@ export default function Intro() {
     { 
       label: "Mobile App Engineer", 
       icon: <Smartphone size={14} />, 
-      description: "Crafting native & cross-platform experiences",
+      description: "Crafting native & cross platform experiences",
       color: "#d4b86a",
     },
   ];
@@ -458,7 +458,7 @@ export default function Intro() {
                     </div>
                     <div>
                       <h4>Download CV</h4>
-                      <p>Save to your device — PDF, 2.4 MB</p>
+                      <p>Save to your device (PDF, 2.4 MB)</p>
                     </div>
                   </motion.button>
 

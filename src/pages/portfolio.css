@@ -33,7 +33,9 @@
    }
    
    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-   html { scroll-behavior: smooth; font-size: 16px; }
+   html { font-size: 16px; }
+   .reveal-line-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+   .reveal-line-inner { display: inline-block; will-change: transform; }
    body {
      background: var(--ink);
      color: var(--ivory);
@@ -41,7 +43,7 @@
      font-weight: 300;
      line-height: 1.7;
      -webkit-font-smoothing: antialiased;
-     overflow-x: hidden;
+     overflow-x: clip;
    }
    
    body::before {
@@ -95,6 +97,7 @@
    .kirubel-hero-wrapper {
      max-width: 52rem;
      width: 100%;
+     min-width: 0;
      margin: 0 auto;
      display: flex;
      flex-direction: column;
@@ -104,14 +107,15 @@
    /* ── Section 0: Grid with Profile Image & Info ── */
    .kirubel-hero-section {
      display: grid;
-     grid-template-columns: 1fr;
+     grid-template-columns: minmax(0, 1fr);
      gap: 1.75rem;
      align-items: start;
+     width: 100%;
    }
 
    @media (min-width: 768px) {
      .kirubel-hero-section {
-       grid-template-columns: 10rem 1fr;
+       grid-template-columns: 10rem minmax(0, 1fr);
        gap: 2.25rem;
      }
    }
@@ -145,6 +149,8 @@
    .kirubel-info-body {
      display: flex;
      flex-direction: column;
+     min-width: 0;
+     width: 100%;
    }
 
    .kirubel-eyebrow-row {
@@ -272,11 +278,18 @@
      overflow: hidden;
      position: relative;
      width: 100%;
-     max-width: 38rem;
+     max-width: 100%;
+     min-width: 0;
      margin-top: 1.25rem;
      padding: 0.35rem 0;
      mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+   }
+
+   @media (min-width: 768px) {
+     .kirubel-hero-marquee-wrapper {
+       max-width: 38rem;
+     }
    }
 
    .kirubel-hero-marquee-track {
@@ -323,7 +336,9 @@
      font-size: 0.875rem;
      color: #a1a1aa;
      margin-top: 0.5rem;
-     line-height: 1.4;
+     line-height: 1.5;
+     max-width: 100%;
+     overflow-wrap: break-word;
    }
 
    .kirubel-bio {
@@ -331,8 +346,10 @@
      font-size: 0.875rem;
      line-height: 1.65;
      color: #d4d4d8;
+     width: 100%;
      max-width: 32rem;
      margin-top: 1rem;
+     overflow-wrap: break-word;
    }
 
    /* ── Stack Pills (Kirubel ul/li style) ── */
@@ -731,18 +748,23 @@
      display: flex;
      flex-direction: column;
      flex: 1;
+     min-width: 0;
    }
    .security-hub-callout-title {
      font-family: var(--font-body);
      font-weight: 500;
      font-size: 0.95rem;
+     line-height: 1.35;
      color: var(--ivory);
+     overflow-wrap: break-word;
    }
    .security-hub-callout-desc {
      font-size: 0.78rem;
+     line-height: 1.5;
      color: var(--ivory-dim);
-     opacity: 0.8;
-     margin-top: 0.15rem;
+     opacity: 0.85;
+     margin-top: 0.2rem;
+     overflow-wrap: break-word;
    }
    .security-hub-callout-action {
       display: inline-flex;
@@ -754,7 +776,29 @@
       text-transform: uppercase;
       color: #ffffff;
       flex-shrink: 0;
+      white-space: nowrap;
     }
+
+   @media (max-width: 640px) {
+      .security-hub-callout-link {
+         flex-direction: column;
+         align-items: flex-start;
+         gap: 0.85rem;
+         padding: 1.15rem;
+      }
+      .security-hub-callout-title {
+         font-size: 0.92rem;
+      }
+      .security-hub-callout-action {
+         width: 100%;
+         justify-content: center;
+         padding: 0.65rem 1rem;
+         border-radius: 9999px;
+         background: rgba(255, 255, 255, 0.08);
+         border: 1px solid rgba(255, 255, 255, 0.16);
+         color: #ffffff;
+      }
+   }
    
    /* ── Live Certs Hub Banner in Certifications ── */
    .certs-hub-banner {
@@ -847,9 +891,10 @@
      display: flex;
      flex-direction: column;
      justify-content: space-between;
-     transition: all 0.25s var(--ease-out-expo);
+     transition: border-color 0.25s var(--ease-out-expo), background-color 0.25s ease, box-shadow 0.25s ease;
      position: relative;
      overflow: hidden;
+     will-change: transform, opacity;
    }
 
    .kirubel-skill-card:hover {
@@ -937,7 +982,7 @@
      flex-shrink: 0;
    }
 
-   /* ── EXPERIENCE (Internships: INSA, Phoenixopia, PEDS) ──────── */
+   /* ── EXPERIENCE (Internships: INSA, PEDS) ───────────────────── */
    .portfolio-experience { padding: 7rem 2rem; background: var(--surface); position: relative; }
    .portfolio-experience::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--border-mid), transparent); }
    .experience-container { max-width: 950px; margin: 0 auto; }
@@ -945,7 +990,21 @@
    .kirubel-exp-list {
      display: flex;
      flex-direction: column;
-     gap: 1.5rem;
+     gap: 2.25rem;
+     padding-bottom: 1.5rem;
+   }
+
+   .kirubel-exp-sticky-wrap {
+     position: sticky;
+     top: calc(4.75rem + var(--stack-i, 0) * 1.15rem);
+     z-index: calc(1 + var(--stack-i, 0));
+   }
+
+   @media (max-width: 768px) {
+     .kirubel-exp-sticky-wrap {
+       position: relative;
+       top: auto;
+     }
    }
 
    .kirubel-exp-card {
@@ -953,8 +1012,13 @@
      border: 1px solid rgba(255, 255, 255, 0.08);
      border-radius: 1rem;
      padding: 2rem;
-     transition: all 0.25s var(--ease-out-expo);
+     min-width: 0;
+     overflow: hidden;
+     transition: border-color 0.25s var(--ease-out-expo), background-color 0.25s ease, box-shadow 0.25s ease;
      position: relative;
+     box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.45);
+     transform-origin: 50% 0%;
+     will-change: transform, opacity;
    }
 
    .kirubel-exp-card:hover {
@@ -1113,6 +1177,204 @@
     }
 
    /* ── Experience Tech Marquee (Infinite Seamless Horizontal Loop) ── */
+   /* ── Internship Gallery Strip & Lightbox ── */
+   .kirubel-exp-gallery {
+     margin-top: 1.25rem;
+     margin-bottom: 1.15rem;
+   }
+
+   .kirubel-exp-gallery-head {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     margin-bottom: 0.65rem;
+   }
+
+   .kirubel-exp-gallery-count {
+     font-family: var(--font-mono);
+     font-size: 0.65rem;
+     letter-spacing: 0.1em;
+     text-transform: uppercase;
+     color: #71717a;
+   }
+
+   .kirubel-exp-gallery-grid {
+     display: grid;
+     grid-template-columns: repeat(5, minmax(0, 1fr));
+     gap: 0.65rem;
+   }
+
+   @media (max-width: 640px) {
+     .kirubel-exp-gallery-grid {
+       grid-template-columns: repeat(3, minmax(0, 1fr));
+     }
+   }
+
+   .kirubel-exp-thumb-btn {
+     position: relative;
+     padding: 0;
+     border: 1px solid rgba(255, 255, 255, 0.1);
+     border-radius: 0.65rem;
+     overflow: hidden;
+     background: #0b0b0d;
+     aspect-ratio: 9 / 14;
+     cursor: pointer;
+     transition: border-color 0.25s ease, transform 0.25s var(--ease-out-expo);
+   }
+
+   .kirubel-exp-thumb-btn:hover {
+     border-color: rgba(255, 255, 255, 0.45);
+     transform: translateY(-2px);
+   }
+
+   .kirubel-exp-thumb-img {
+     width: 100%;
+     height: 100%;
+     object-fit: cover;
+     object-position: top center;
+     display: block;
+     transition: transform 0.4s var(--ease-out-expo);
+   }
+
+   .kirubel-exp-thumb-btn:hover .kirubel-exp-thumb-img {
+     transform: scale(1.05);
+   }
+
+   .kirubel-exp-thumb-overlay {
+     position: absolute;
+     inset: 0;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     background: rgba(0, 0, 0, 0.45);
+     color: #ffffff;
+     opacity: 0;
+     transition: opacity 0.22s ease;
+   }
+
+   .kirubel-exp-thumb-btn:hover .kirubel-exp-thumb-overlay {
+     opacity: 1;
+   }
+
+   .insa-lightbox-overlay {
+     position: fixed;
+     inset: 0;
+     z-index: 120;
+     background: rgba(5, 5, 6, 0.88);
+     backdrop-filter: blur(12px);
+     -webkit-backdrop-filter: blur(12px);
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     padding: 1.5rem;
+   }
+
+   .insa-lightbox-shell {
+     width: min(92vw, 760px);
+     max-height: 92vh;
+     display: flex;
+     flex-direction: column;
+     gap: 0.85rem;
+   }
+
+   .insa-lightbox-top {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 1rem;
+     padding: 0 0.25rem;
+   }
+
+   .insa-lightbox-label {
+     font-family: var(--font-mono);
+     font-size: 0.72rem;
+     letter-spacing: 0.12em;
+     text-transform: uppercase;
+     color: #f4f4f5;
+   }
+
+   .insa-lightbox-counter {
+     font-family: var(--font-mono);
+     font-size: 0.72rem;
+     color: #a1a1aa;
+     margin-left: auto;
+   }
+
+   .insa-lightbox-close {
+     width: 2.15rem;
+     height: 2.15rem;
+     border-radius: 9999px;
+     border: 1px solid rgba(255, 255, 255, 0.16);
+     background: rgba(255, 255, 255, 0.05);
+     color: #ffffff;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     cursor: pointer;
+     transition: background-color 0.2s ease, border-color 0.2s ease;
+   }
+
+   .insa-lightbox-close:hover {
+     background: rgba(255, 255, 255, 0.14);
+     border-color: rgba(255, 255, 255, 0.35);
+   }
+
+   .insa-lightbox-stage {
+     position: relative;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     background: #0c0c0e;
+     border: 1px solid rgba(255, 255, 255, 0.12);
+     border-radius: 1rem;
+     padding: 1rem;
+     min-height: 52vh;
+     max-height: 82vh;
+     overflow: hidden;
+   }
+
+   .insa-lightbox-img {
+     max-width: 100%;
+     max-height: 76vh;
+     width: auto;
+     height: auto;
+     object-fit: contain;
+     border-radius: 0.5rem;
+     display: block;
+   }
+
+   .insa-lightbox-nav {
+     position: absolute;
+     top: 50%;
+     transform: translateY(-50%);
+     width: 2.5rem;
+     height: 2.5rem;
+     border-radius: 9999px;
+     border: 1px solid rgba(255, 255, 255, 0.18);
+     background: rgba(12, 12, 14, 0.8);
+     backdrop-filter: blur(8px);
+     color: #ffffff;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     cursor: pointer;
+     z-index: 2;
+     transition: background-color 0.2s ease, border-color 0.2s ease;
+   }
+
+   .insa-lightbox-nav:hover {
+     background: rgba(255, 255, 255, 0.16);
+     border-color: rgba(255, 255, 255, 0.45);
+   }
+
+   .insa-lightbox-nav.prev {
+     left: 0.85rem;
+   }
+
+   .insa-lightbox-nav.next {
+     right: 0.85rem;
+   }
+
    .kirubel-exp-marquee-wrapper {
      overflow: hidden;
      position: relative;
@@ -1190,6 +1452,7 @@
      flex-direction: column;
      align-items: center;
      flex-shrink: 0;
+     align-self: stretch;
    }
 
    .timeline-icon {
@@ -1204,8 +1467,9 @@
      color: #ffffff;
      position: relative;
      z-index: 2;
-     transition: all 0.25s ease;
+     transition: background-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+     will-change: transform;
    }
 
    .timeline-item:hover .timeline-icon {
@@ -1231,24 +1495,14 @@
      height: 100%;
      display: block;
      overflow: visible;
+     transition: filter 0.3s ease;
    }
 
-   .timeline-curve-flow {
-     animation: curveFlow 6s linear infinite;
-     transition: stroke 0.3s ease, filter 0.3s ease;
+   .timeline-item:hover .timeline-curve-svg {
+     filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.45));
    }
 
-   .timeline-item:hover .timeline-curve-flow {
-     stroke: #ffffff;
-     filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.6));
-   }
-
-   @keyframes curveFlow {
-     from { stroke-dashoffset: 28; }
-     to { stroke-dashoffset: 0; }
-   }
-
-   .timeline-content { flex: 1; background: var(--ink-soft); border: 1px solid var(--border); padding: 2rem; position: relative; transition: border-color 0.3s ease; border-radius: 16px; }
+   .timeline-content { flex: 1; background: var(--ink-soft); border: 1px solid var(--border); padding: 2rem; position: relative; transition: border-color 0.3s ease; border-radius: 16px; will-change: transform, opacity; }
    .timeline-content::before {
       content: '';
       position: absolute;
@@ -1256,7 +1510,7 @@
       left: 0;
       right: 0;
       height: 1.5px;
-      background: linear-gradient(90deg, #c9a84c, #8a6d2f, transparent);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.2), transparent);
       transform: scaleX(0);
       transform-origin: left;
       transition: transform 0.4s var(--ease-out-expo);
@@ -1318,7 +1572,7 @@
    .experience-achievements ul { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
    .experience-achievements li { font-size: 0.88rem; color: var(--accent-dim); line-height: 1.7; padding-left: 1rem; position: relative; }
    .experience-achievements li::before {
-      content: '—';
+      content: '›';
       position: absolute;
       left: 0;
       color: #c9a84c;
@@ -1335,7 +1589,7 @@
    .portfolio-education::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 30px 30px; }
    .education-container { max-width: 900px; margin: 0 auto; position: relative; }
    .education-grid { display: flex; flex-direction: column; gap: 1.5rem; }
-   .education-card { display: flex; gap: 2rem; background: var(--surface); border: 1px solid var(--border); padding: 2.5rem; position: relative; transition: all 0.3s ease; border-radius: 16px; }
+   .education-card { display: flex; gap: 2rem; background: var(--surface); border: 1px solid var(--border); padding: 2.5rem; position: relative; transition: border-color 0.3s ease, background-color 0.3s ease; border-radius: 16px; will-change: transform, opacity; min-width: 0; max-width: 100%; overflow: hidden; }
    .education-card::after {
       content: '';
       position: absolute;
@@ -1355,18 +1609,27 @@
    .education-card:hover { border-color: var(--border-mid); }
    .education-card:hover::after { transform: scaleX(1); }
    .education-icon {
-      width: 50px;
-      height: 50px;
-      background: rgba(201, 168, 76, 0.06);
-      border: 1px solid rgba(201, 168, 76, 0.25);
+      width: 58px;
+      height: 58px;
+      background: #141416;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #c9a84c;
       flex-shrink: 0;
-      border-radius: 12px;
+      border-radius: 14px;
+      padding: 6px;
+      overflow: hidden;
     }
-   .education-content h3 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 400; color: var(--ivory); margin-bottom: 0.3rem; }
+   .education-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
+   .education-content { min-width: 0; flex: 1; }
+   .education-content h3 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 400; color: var(--ivory); margin-bottom: 0.3rem; overflow-wrap: break-word; }
    .education-content h4 { font-size: 0.78rem; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-dim); margin-bottom: 0.5rem; }
    .education-period {
       font-family: var(--font-mono);
@@ -1376,7 +1639,69 @@
       display: block;
       margin-bottom: 0.8rem;
     }
-   .education-content p { font-size: 0.9rem; color: var(--ivory-dim); line-height: 1.8; }
+   .education-content p { font-size: 0.9rem; color: var(--ivory-dim); line-height: 1.8; overflow-wrap: break-word; }
+   .education-mentor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      max-width: 100%;
+      margin-top: 1rem;
+      padding: 0.45rem 0.9rem 0.45rem 0.5rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+   .education-mentor-text {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.5rem;
+      min-width: 0;
+    }
+   .education-mentor-logo {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+   .education-mentor-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a1a1aa;
+      white-space: nowrap;
+    }
+   .education-mentor-name {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #f4f4f5;
+      line-height: 1.35;
+      overflow-wrap: break-word;
+    }
+   @media (max-width: 640px) {
+      .education-card {
+         padding: 1.5rem;
+         gap: 1.15rem;
+      }
+      .education-mentor-pill {
+         display: flex;
+         width: 100%;
+         align-items: center;
+         border-radius: 14px;
+         padding: 0.65rem 0.85rem;
+      }
+      .education-mentor-text {
+         flex-direction: column;
+         align-items: flex-start;
+         gap: 0.15rem;
+      }
+      .education-mentor-name {
+         font-size: 0.75rem;
+      }
+   }
    
    /* ── CERTIFICATIONS (Kirubel-Style Unified Live Platform Card) ── */
    .portfolio-certifications { padding: 7rem 2rem; background: var(--surface); position: relative; }
@@ -1391,9 +1716,10 @@
       border-radius: 1rem;
       padding: 2.25rem;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-      transition: all 0.25s var(--ease-out-expo);
+      transition: border-color 0.25s var(--ease-out-expo), background-color 0.25s ease, box-shadow 0.25s ease;
       position: relative;
       overflow: hidden;
+      will-change: transform, opacity, clip-path;
     }
 
    .kirubel-certs-card:hover {
